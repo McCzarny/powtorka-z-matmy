@@ -321,7 +321,7 @@ function renderRootSquare(panel) {
       const perfect = Number.isInteger(side);
       drawSquare(side, P === 0 ? 'Kwadrat o polu 0 — bok 0.' : `Kwadrat o polu ${P} i boku ${fmtPl(side, 2)}.`);
       if (P === 0) {
-        out.innerHTML = `<div class="big">pole = 0 → bok = √0 = 0</div><span class="small">Kwadrat o polu 0 nie ma żadnego boku (bok = 0).</span>`;
+        out.innerHTML = `<div class="big">pole = 0 → bok = √0 = 0</div><span class="small">Kwadrat o polu 0 ma bok długości 0 (kwadrat zdegenerowany).</span>`;
       } else if (perfect) {
         out.innerHTML = `<div class="big">pole = ${P} → bok = √${P} = ${side}</div>
           <span class="small">Bo ${side}² = ${P}. Pole jest kwadratem liczby całkowitej.</span>`;
@@ -540,9 +540,16 @@ function renderRootSimplify(panel) {
       m.pairs.forEach(pr => parts.push(`(${spanC(pr.p, pr.col)} · ${spanC(pr.p, pr.col)})`));
       m.leftover.forEach(p => parts.push(spanC(p, LEFT_COLOR)));
       big = `${n} = ${parts.join(' · ')}`;
-      small = m.pairs.length === 0
-        ? `Żaden czynnik nie powtarza się dwa razy, więc nie ma pary do wyłączenia.`
-        : `${n} = ${m.factors.join(' · ')}. Identyczne czynniki łączymy w pary: każda para to kwadrat (p·p = p²). Nieużyty czynnik zostaje pod pierwiastkiem.`;
+      if (m.pairs.length === 0) {
+        small = `Żaden czynnik nie powtarza się dwa razy, więc nie ma pary do wyłączenia.`;
+      } else {
+        const leftoverNote = m.leftover.length === 0
+          ? 'Wszystkie czynniki są w parach.'
+          : m.leftover.length === 1
+            ? 'Nieużyty czynnik zostaje pod pierwiastkiem.'
+            : 'Nieużyte czynniki zostają pod pierwiastkiem.';
+        small = `${n} = ${m.factors.join(' · ')}. Identyczne czynniki łączymy w pary: każda para to kwadrat (p·p = p²). ${leftoverNote}`;
+      }
     } else if (step === 2) {
       const lhs = [];
       m.pairs.forEach(pr => lhs.push(spanC(`√(${pr.p}·${pr.p})`, pr.col)));
@@ -566,7 +573,13 @@ function renderRootSimplify(panel) {
         small = `Wszystkie czynniki są w parach: ${m.pairs.map(pr => `${pr.p}·${pr.p}`).join(' i ')}. Z każdej pary wychodzi jeden czynnik: ${m.pairs.map(pr => pr.p).join(' · ')} = ${m.k}.`;
       } else {
         big = `√${n} = ${m.k}√${m.m}`;
-        small = `Z par wychodzą czynniki ${m.pairs.map(pr => pr.p).join(' · ')} = ${m.k} — to one stoją przed pierwiastkiem. Pod pierwiastkiem zostaje ${m.m} (czynnik bez pary).`;
+        const pairTxt = m.pairs.length === 1
+          ? `Z pary wychodzi czynnik ${m.pairs[0].p} — to on stoi przed pierwiastkiem.`
+          : `Z par wychodzą czynniki ${m.pairs.map(pr => pr.p).join(' · ')} = ${m.k} — to one stoją przed pierwiastkiem.`;
+        const leftTxt = m.leftover.length === 1
+          ? `Pod pierwiastkiem zostaje ${m.m} (czynnik bez pary).`
+          : `Pod pierwiastkiem zostaje ${m.m} — iloczyn ${m.leftover.length} czynników bez pary (${m.leftover.join(' · ')} = ${m.m}).`;
+        small = `${pairTxt} ${leftTxt}`;
       }
     }
     out.innerHTML = `<div class="simp-step-title">Krok ${step + 1} z 4 · ${TITLES[step]}</div><div class="big">${big}</div><span class="small">${small}</span>`;
@@ -714,13 +727,6 @@ function renderPowNeg(panel) {
   const aOut = panel.querySelector('#negAOut'), nOut = panel.querySelector('#negNOut');
   const rows = panel.querySelector('#negRows'), out = panel.querySelector('#negOut');
 
-  function terminating(D) {
-    let x = D;
-    while (x % 2 === 0) x /= 2;
-    while (x % 5 === 0) x /= 5;
-    return x === 1;
-  }
-
   function update() {
     const a = +aIn.value, n = +nIn.value, D = a ** n;
     aOut.textContent = String(a);
@@ -739,8 +745,10 @@ function renderPowNeg(panel) {
       </div>`;
     }
     rows.innerHTML = html;
-    const sign = terminating(D) ? '=' : '≈';
-    const decPlain = fmtPl(1 / D, 6);
+    const exactDec = 1 / D;
+    const rounded6 = roundDp(exactDec, 6);
+    const sign = Math.abs(rounded6 - exactDec) < 1e-12 ? '=' : '≈';
+    const decPlain = fmtPl(rounded6, 6);
     out.innerHTML = `<div class="big">${a}<sup>−${n}</sup> = 1/${a}<sup>${n}</sup> = ${fracHTML(1, D)}</div>
       <span class="small">${a}<sup>${n}</sup> = ${D}, więc ${a}<sup>−${n}</sup> = 1/${D} ${sign} ${decPlain}. To liczba dodatnia — ujemny wykładnik nie oznacza znaku minus przed potęgą!</span>`;
   }
@@ -787,8 +795,11 @@ function renderPowFrac(panel) {
       layers.innerHTML = `<div class="layers">${miniSquaresHTML(1, k, 1)}</div>
         <p class="viz-caption">Kwadrat o boku ${k} ma pole ${k}² = ${base}. Z pola wracamy do boku: √${base} = ${k}.</p>`;
     } else {
-      layers.innerHTML = `<div class="layers">${miniSquaresHTML(3, k, 3)}</div>
-        <p class="viz-caption">Sześcian o krawędzi ${k} to 3 warstwy po ${k}² = ${k * k} klocków, czyli razem ${k}³ = ${base} klocków. Z objętości wracamy do krawędzi: ∛${base} = ${k}.</p>`;
+      const layersTxt = `${k} ${pluralPl(k, 'warstwa', 'warstwy', 'warstw')}`;
+      const perLayerTxt = `${k * k} ${pluralPl(k * k, 'klocek', 'klocki', 'klocków')}`;
+      const totalTxt = `${base} ${pluralPl(base, 'klocek', 'klocki', 'klocków')}`;
+      layers.innerHTML = `<div class="layers">${miniSquaresHTML(k, k, k)}</div>
+        <p class="viz-caption">Sześcian o krawędzi ${k} to ${layersTxt} po ${k}² = ${perLayerTxt}, czyli razem ${k}³ = ${totalTxt}. Z objętości wracamy do krawędzi: ∛${base} = ${k}.</p>`;
     }
     const resPart = p === 1 ? `${k}` : `${k}<sup>${p}</sup> = ${res}`;
     out.innerHTML = `<div class="big">${base}<sup>${p}/${q}</sup> = (${rootSign}${base})<sup>${p}</sup> = ${resPart}</div>
@@ -799,7 +810,7 @@ function renderPowFrac(panel) {
     b.addEventListener('click', () => {
       q = +b.dataset.q;
       qBtns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-      kIn.max = q === 2 ? '6' : '4';
+      kIn.max = q === 2 ? '6' : '5';
       pIn.max = q === 2 ? '3' : '2';
       if (+kIn.value > +kIn.max) kIn.value = kIn.max;
       if (+pIn.value > +pIn.max) pIn.value = pIn.max;
@@ -1118,8 +1129,8 @@ function renderModSolve(panel) {
     let bands = [], markers = [], solHTML = '', solPlain = '', note = '';
     if (a > 0) {
       const L = A(-a), R = A(a);
-      const openInt = `x ∈ (${L}, ${R})`, closedInt = `x ∈ [${L}, ${R}]`;
-      const outOpen = `x ∈ (−∞, ${L}) ∪ (${R}, ∞)`, outClosed = `x ∈ (−∞, ${L}] ∪ [${R}, ∞)`;
+      const openInt = `x ∈ (${L}; ${R})`, closedInt = `x ∈ [${L}; ${R}]`;
+      const outOpen = `x ∈ (−∞; ${L}) ∪ (${R}; ∞)`, outClosed = `x ∈ (−∞; ${L}] ∪ [${R}; ∞)`;
       if (rel === '=') {
         markers = [{ v: -a, open: false }, { v: a, open: false }];
         solHTML = solPlain = `x = ${L} lub x = ${R}`;
@@ -1145,7 +1156,7 @@ function renderModSolve(panel) {
       if (rel === '=') { markers = [{ v: 0, open: false }]; solHTML = solPlain = 'x = 0'; note = '|x| = 0 tylko dla x = 0.'; }
       else if (rel === '<') { solHTML = solPlain = 'brak rozwiązań'; note = '|x| ≥ 0, więc |x| < 0 nie jest możliwe dla żadnej liczby.'; }
       else if (rel === '≤') { markers = [{ v: 0, open: false }]; solHTML = solPlain = 'x = 0'; note = '|x| ≤ 0 oznacza |x| = 0, czyli x = 0.'; }
-      else if (rel === '>') { bands = [[-10, 10]]; markers = [{ v: 0, open: true }]; solHTML = 'x ≠ 0'; solPlain = 'x ≠ 0, czyli x ∈ (−∞, 0) ∪ (0, ∞)'; note = '|x| > 0 dla każdej liczby oprócz zera.'; }
+      else if (rel === '>') { bands = [[-10, 10]]; markers = [{ v: 0, open: true }]; solHTML = 'x ≠ 0'; solPlain = 'x ≠ 0, czyli x ∈ (−∞; 0) ∪ (0; ∞)'; note = '|x| > 0 dla każdej liczby oprócz zera.'; }
       else { bands = [[-10, 10]]; solHTML = solPlain = 'x ∈ ℝ'; note = '|x| ≥ 0 jest prawdziwe dla każdej liczby rzeczywistej.'; }
     } else {
       const neg = A(a);
@@ -1189,6 +1200,7 @@ function rSub(p, q) { return fracPair(p[0] * q[1] - q[0] * p[1], p[1] * q[1]); }
 function rMul(p, q) { return fracPair(p[0] * q[0], p[1] * q[1]); }
 function rDiv(p, q) { if (!q || q[0] === 0) return null; return fracPair(p[0] * q[1], p[1] * q[0]); }
 function rNeg(p) { return [-p[0], p[1]]; }
+function rAbs(p) { return [Math.abs(p[0]), p[1]]; }
 function rNum(p) { return p[0] / p[1]; }
 function rIsZero(p) { return p[0] === 0; }
 function rCmp(p, q) { const d = p[0] * q[1] - q[0] * p[1]; return d < 0 ? -1 : d > 0 ? 1 : 0; }
@@ -1268,7 +1280,7 @@ LABS.rownania = function (root) {
           <div class="control eq-x-control">
             <label for="eqX">Sprawdź wartość <span class="muted">x</span> na wadze</label>
             <output id="eqXOut" for="eqX">x = 2</output>
-            <input id="eqX" type="range" min="-25" max="25" step="0.5" value="2">
+            <input id="eqX" type="range" min="-25" max="25" step="any" value="2">
           </div>
           <button type="button" id="eqSolveBtn" class="btn-small">Ustaw x = rozwiązanie</button>
         </div>
@@ -1328,14 +1340,26 @@ LABS.rownania = function (root) {
   const opK = root.querySelector('#opK'), opApply = root.querySelector('#opApply');
   const opMsg = root.querySelector('#opMsg'), historyEl = root.querySelector('#opHistory');
 
-  let mode = 'eq', sym = '<', x = 2, rel = '=', op = 'add';
-  let sides = null, history = [], suggest = null;
+  let mode = 'eq', sym = '<', x = 2, xRat = fracPair(2, 1), rel = '=', op = 'add';
+  let sides = null, history = [], suggest = null, solveTarget = null;
 
   const cloneSide = s => ({ a: [...s.a], b: [...s.b] });
   const close = (u, v) => Math.abs(u - v) < 1e-9;
   function num2(v) {
     const s = fmtPl(v, 2);
     return s.length > 8 ? v.toExponential(2).replace('.', ',') : s;
+  }
+  function ratShow(p) {
+    if (p[1] === 1) return numStr(p[0]);
+    let d = p[1], twos = 0, fives = 0;
+    while (d % 2 === 0) { d /= 2; twos++; }
+    while (d % 5 === 0) { d /= 5; fives++; }
+    if (d === 1 && Math.max(twos, fives) <= 4) return fmtPl(rNum(p), Math.max(twos, fives));
+    return fracPlain(p[0], p[1]);
+  }
+  function ratValTxt(p) {
+    const s = ratShow(p);
+    return s.length <= 12 ? s : fmtPl(rNum(p), 2);
   }
   function setMsg(type, html) {
     opMsg.className = 'op-msg' + (type ? ' ' + type : '');
@@ -1424,55 +1448,58 @@ LABS.rownania = function (root) {
     aOut.textContent = 'a = ' + numStr(a);
     bOut.textContent = 'b = ' + numStr(b);
     cOut.textContent = 'c = ' + numStr(c);
-    xOut.textContent = 'x = ' + fmtPl(x, 2);
+    x = rNum(xRat);
+    xOut.textContent = 'x = ' + ratShow(xRat);
 
-    const lv = rNum(sides.L.a) * x + rNum(sides.L.b);
-    const rv = rNum(sides.R.a) * x + rNum(sides.R.b);
-    const diff = lv - rv;
+    const lvRat = rAdd(rMul(sides.L.a, xRat), sides.L.b);
+    const rvRat = rAdd(rMul(sides.R.a, xRat), sides.R.b);
+    const diffRat = rSub(lvRat, rvRat);
+    const lv = rNum(lvRat), rv = rNum(rvRat);
     drawScale(lv, rv, sides.L, sides.R);
 
     sideLTxt.innerHTML = linRatHTML(sides.L.a, sides.L.b);
     sideRTxt.innerHTML = linRatHTML(sides.R.a, sides.R.b);
     sideRel.textContent = rel;
 
-    // status wagi
+    // status wagi (dokładne porównanie liczb wymiernych)
+    const xTxt = ratShow(xRat);
     if (mode === 'eq') {
-      if (Math.abs(diff) < 1e-9) {
+      if (rIsZero(diffRat)) {
         status.className = 'eq-status ok';
-        status.innerHTML = `✓ Równowaga! Dla x = ${fmtPl(x, 2)} obie strony są równe: ${num2(lv)} = ${num2(rv)}.`;
+        status.innerHTML = `✓ Równowaga! Dla x = ${xTxt} obie strony są równe: ${ratValTxt(lvRat)} = ${ratValTxt(rvRat)}.`;
       } else {
         status.className = 'eq-status';
-        status.innerHTML = `Dla x = ${fmtPl(x, 2)}: lewa strona = ${num2(lv)}, prawa strona = ${num2(rv)}. ${diff > 0 ? 'Lewa strona jest cięższa' : 'Prawa strona jest cięższa'} o ${num2(Math.abs(diff))}.`;
+        status.innerHTML = `Dla x = ${xTxt}: lewa strona = ${ratValTxt(lvRat)}, prawa strona = ${ratValTxt(rvRat)}. ${diffRat[0] > 0 ? 'Lewa strona jest cięższa' : 'Prawa strona jest cięższa'} o ${ratValTxt(rAbs(diffRat))}.`;
       }
     } else {
-      const eps = 1e-9;
-      const c = Math.abs(lv - rv) < eps ? 0 : lv < rv ? -1 : 1;
-      const holds = rel === '<' ? c < 0 : rel === '≤' ? c <= 0 : rel === '>' ? c > 0 : c >= 0;
-      const cmp = c < 0 ? '<' : c > 0 ? '>' : '=';
+      const cmp = rCmp(lvRat, rvRat);
+      const holds = rel === '<' ? cmp < 0 : rel === '≤' ? cmp <= 0 : rel === '>' ? cmp > 0 : cmp >= 0;
+      const cmpSym = cmp < 0 ? '<' : cmp > 0 ? '>' : '=';
       status.className = 'eq-status ' + (holds ? 'ok' : 'bad');
-      status.innerHTML = `${holds ? '✓' : '✗'} Dla x = ${fmtPl(x, 2)}: lewa strona = ${num2(lv)}, prawa strona = ${num2(rv)}, czyli ${num2(lv)} ${cmp} ${num2(rv)} — nierówność ${holds ? 'jest spełniona' : 'nie jest spełniona'}.`;
+      status.innerHTML = `${holds ? '✓' : '✗'} Dla x = ${xTxt}: lewa strona = ${ratValTxt(lvRat)}, prawa strona = ${ratValTxt(rvRat)}, czyli ${ratValTxt(lvRat)} ${cmpSym} ${ratValTxt(rvRat)} — nierówność ${holds ? 'jest spełniona' : 'nie jest spełniona'}.`;
     }
 
     // rozwiązanie, oś, wynik
     const sol = solveCurrent();
     let big = '', small = '', target = null, lineOpts;
+    const decimalSuffix = p => p[1] === 1 ? '' : (ratShow(p).includes('/') ? ` ≈ ${fmtPl(rNum(p), 2)}` : ` = ${ratShow(p)}`);
     if (sol.kind === 'eq') {
-      const xh = rHTML(sol.x0), xp = rPlain(sol.x0), xa = Number.isInteger(rNum(sol.x0)) ? '' : ` ≈ ${fmtPl(rNum(sol.x0), 2)}`;
+      const xh = rHTML(sol.x0), xp = rPlain(sol.x0), xa = decimalSuffix(sol.x0);
       big = `x = ${xh}${xa}`;
       small = `Rozwiązanie równania. Sprawdź, że po podstawieniu obie strony są równe.`;
       lineOpts = { kind: 'eq', x0: rNum(sol.x0), label: `x = ${xp}`, aria: `rozwiązanie x = ${xp}` };
-      target = rNum(sol.x0);
+      target = sol.x0;
     } else if (sol.kind === 'ray') {
-      const xh = rHTML(sol.x0), xp = rPlain(sol.x0), xa = Number.isInteger(rNum(sol.x0)) ? '' : ` ≈ ${fmtPl(rNum(sol.x0), 2)}`;
+      const xh = rHTML(sol.x0), xp = rPlain(sol.x0), xa = decimalSuffix(sol.x0);
       big = intervalHTML(sol.symOut, xh);
       small = `Nierówność spełniona dla x ${sol.symOut} ${xh}${xa}.`;
       lineOpts = { kind: 'ray', sym: sol.symOut, x0: rNum(sol.x0), label: `x ${sol.symOut} ${xp}`, aria: `rozwiązanie x ${sol.symOut} ${xp}` };
-      target = (sol.symOut === '<' || sol.symOut === '≤') ? rNum(sol.x0) - 1 : rNum(sol.x0) + 1;
+      target = (sol.symOut === '<' || sol.symOut === '≤') ? rSub(sol.x0, RQ1) : rAdd(sol.x0, RQ1);
     } else if (sol.kind === 'all') {
       big = 'x ∈ ℝ';
       small = mode === 'eq' ? 'Tożsamość — każde x spełnia równanie.' : 'Nierówność spełnia każda liczba rzeczywista.';
       lineOpts = { kind: 'all', label: 'x ∈ ℝ', aria: 'cała oś, wszystkie liczby rzeczywiste' };
-      target = 0;
+      target = RQ0;
     } else {
       big = 'brak rozwiązań';
       small = mode === 'eq' ? 'Równanie sprzeczne — żadne x go nie spełnia.' : 'Żadna liczba nie spełnia nierówności.';
@@ -1482,14 +1509,12 @@ LABS.rownania = function (root) {
     drawLine(lineOpts);
     out.innerHTML = `<div class="big">${big}</div><span class="small">${small}</span>`;
 
+    solveTarget = target;
     if (target === null) {
       solveBtn.disabled = true;
       solveBtn.textContent = 'Brak rozwiązania do pokazania';
-      delete solveBtn.dataset.target;
     } else {
-      const t = Math.max(-25, Math.min(25, target));
       solveBtn.disabled = false;
-      solveBtn.dataset.target = String(t);
       if (mode === 'eq') solveBtn.textContent = 'Ustaw x = rozwiązanie';
       else if (sol.kind === 'all') solveBtn.textContent = 'Ustaw dowolne x (np. 0)';
       else solveBtn.textContent = 'Ustaw x spełniające nierówność';
@@ -1622,12 +1647,20 @@ LABS.rownania = function (root) {
     if (mode === 'ineq') resetSides();
   }));
   [aIn, bIn, cIn].forEach(inp => inp.addEventListener('input', () => resetSides()));
-  xIn.addEventListener('input', () => { x = +xIn.value; renderAll(); });
+  xIn.addEventListener('input', () => {
+    const raw = +xIn.value;
+    if (!Number.isFinite(raw)) return;
+    const cents = Math.round(raw * 100);
+    xRat = fracPair(cents, 100);
+    const snapped = rNum(xRat);
+    if (Math.abs(snapped - raw) > 1e-12) xIn.value = String(snapped);
+    renderAll();
+  });
   solveBtn.addEventListener('click', () => {
-    const t = solveBtn.dataset.target;
-    if (t === undefined || t === '') return;
-    x = +t;
-    xIn.value = String(Math.max(-25, Math.min(25, x)));
+    if (!solveTarget) return;
+    xRat = solveTarget;
+    x = rNum(xRat);
+    xIn.value = String(x);
     renderAll();
   });
   opBtns.forEach(b => b.addEventListener('click', () => {

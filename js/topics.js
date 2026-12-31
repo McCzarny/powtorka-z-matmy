@@ -134,21 +134,22 @@ function percentOfNonSimple() {
     roundDp(x * (p - 10) / 100, 2)
   ];
   const wrongs = nearWrongs(y, pool, 0.45, 2.05);
+  const yTxt = fmtPl(y);
   let steps;
   if (cfg.kind === 'dec') {
     const dec = fmtPl(p / 100, 2);
     steps = [
       { m: `${p}% = ${p}/100 = ${dec}`, note: `Zamieniamy procent na ułamek dziesiętny: ${p}% = ${dec}.` },
-      { m: `${dec} · ${x} = ${y}`, note: `Mnożymy liczbę przez ułamek dziesiętny ${dec}: ${dec} · ${x} = ${fmtPl(y)}.` },
-      { m: `= ${y}`, note: 'Wynik' }
+      { m: `${dec} · ${x} = ${yTxt}`, note: `Mnożymy liczbę przez ułamek dziesiętny ${dec}: ${dec} · ${x} = ${yTxt}.` },
+      { m: `= ${yTxt}`, note: 'Wynik' }
     ];
   } else if (cfg.kind === 'times10') {
     const ten = x / 10;
     steps = [
       { m: `10% z ${x} = ${x} : 10 = ${ten}`, note: '10% to dziesiąta część liczby — dzielimy przez 10.' },
       { m: `${p}% = ${cfg.times} · 10%`, note: `${p}% to ${cfg.times} razy więcej niż 10%.` },
-      { m: `${p}% z ${x} = ${cfg.times} · ${ten} = ${y}`, note: `Bierzemy ${cfg.times} dziesiątych części liczby: ${cfg.times} · ${ten} = ${y}.` },
-      { m: `= ${y}`, note: 'Wynik' }
+      { m: `${p}% z ${x} = ${cfg.times} · ${ten} = ${yTxt}`, note: `Bierzemy ${cfg.times} dziesiątych części liczby: ${cfg.times} · ${ten} = ${yTxt}.` },
+      { m: `= ${yTxt}`, note: 'Wynik' }
     ];
   } else {
     const parts = cfg.kind === 'sum' ? cfg.parts : [cfg.from, cfg.minus];
@@ -160,12 +161,13 @@ function percentOfNonSimple() {
       : q === 10 ? '10% to dziesiąta część liczby (dzielimy przez 10)'
       : '5% to dwudziesta część liczby (dzielimy przez 20), czyli połowa z 10%';
     const vals = parts.map(valOf);
-    const combine = cfg.kind === 'sum' ? `${vals[0]} + ${vals[1]} = ${y}` : `${vals[0]} − ${vals[1]} = ${y}`;
+    const valTxt = vals.map(v => fmtPl(v));
+    const combine = cfg.kind === 'sum' ? `${valTxt[0]} + ${valTxt[1]} = ${yTxt}` : `${valTxt[0]} − ${valTxt[1]} = ${yTxt}`;
     steps = [
       { m: `${p}% = ${parts[0]}% ${signSym} ${parts[1]}%`, note: cfg.kind === 'sum' ? `Rozkładamy ${p}% na dwie łatwe części: ${parts[0]}% + ${parts[1]}%.` : `Liczymy ${p}% jako różnicę: ${parts[0]}% − ${parts[1]}%.` },
-      { m: `${parts[0]}% z ${x} = ${exprOf(parts[0])} = ${vals[0]} oraz ${parts[1]}% z ${x} = ${exprOf(parts[1])} = ${vals[1]}`, note: `${noteOf(parts[0])}, a ${noteOf(parts[1])}.` },
-      { m: `${p}% z ${x} = ${combine}`, note: cfg.kind === 'sum' ? `Dodajemy obliczone części: ${vals[0]} + ${vals[1]} = ${y}.` : `Odejmujemy mniejszą część od większej: ${vals[0]} − ${vals[1]} = ${y}.` },
-      { m: `= ${y}`, note: 'Wynik' }
+      { m: `${parts[0]}% z ${x} = ${exprOf(parts[0])} = ${valTxt[0]} oraz ${parts[1]}% z ${x} = ${exprOf(parts[1])} = ${valTxt[1]}`, note: `${noteOf(parts[0])}, a ${noteOf(parts[1])}.` },
+      { m: `${p}% z ${x} = ${combine}`, note: cfg.kind === 'sum' ? `Dodajemy obliczone części: ${valTxt[0]} + ${valTxt[1]} = ${yTxt}.` : `Odejmujemy mniejszą część od większej: ${valTxt[0]} − ${valTxt[1]} = ${yTxt}.` },
+      { m: `= ${yTxt}`, note: 'Wynik' }
     ];
   }
   return { q: `Ile wynosi ${p}% liczby ${x}?`, opts: numOpts(y, wrongs, v => fmtPl(v)), steps };
@@ -683,9 +685,9 @@ function logQuestion(level) {
     q: `Dla jakich x liczba ${logTxt(a, `(x − ${b})`)} ma sens?`,
     opts: [`x > ${b}`, `x ≥ ${b}`, `x < ${b}`, `x ≠ ${b}`],
     steps: [
-      { m: `x − ${b} > 0`, note: 'Liczba logarytmowana musi być dodatnia (x > 0). Podstawa też musi być > 0 i ≠ 1 — tutaj podstawa jest poprawna.' },
+      { m: `x − ${b} > 0`, note: `Liczba logarytmowana, czyli x − ${b}, musi być dodatnia: x − ${b} > 0, czyli x > ${b}. Podstawa też musi być > 0 i ≠ 1 — tutaj podstawa jest poprawna.` },
       { m: `x > ${b}`, note: `Dodajemy ${b} do obu stron. Dziedzina to x ∈ (${b}, ∞).` },
-      { m: `= x > ${b}`, note: 'Wynik' }
+      { m: `x > ${b}`, note: 'Wynik' }
     ]
   };
 }
@@ -881,6 +883,7 @@ function modulQuestion(level) {
    6. RÓWNANIA I NIERÓWNOŚCI LINIOWE
    ============================================================ */
 const RELS = ['<', '≤', '>', '≥'];
+const NZ5 = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
 const flipRel = s => ({ '<': '>', '≤': '≥', '>': '<', '≥': '≤' })[s];
 const relHolds = (x, y, s) => (s === '<' ? x < y : s === '≤' ? x <= y : s === '>' ? x > y : x >= y);
 const intervalHTML = (s, xHTML) =>
@@ -931,7 +934,7 @@ function linearQuestion(level) {
       do {
         do { c = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]); } while (c === a);
         x0 = pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
-        b = R(-8, 8);
+        do { b = R(-8, 8); } while (b === 0);
         A = a - c;
         B = A * x0;
         d = B + b;
@@ -953,7 +956,8 @@ function linearQuestion(level) {
     const a = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
     let x0;
     do { x0 = R(-9, 9); } while (x0 === 0);
-    const b = R(-10, 10);
+    let b;
+    do { b = R(-10, 10); } while (b === 0);
     const c = a * x0 + b;
     const correctSym = a > 0 ? sym : flipRel(sym);
     return {
@@ -980,7 +984,7 @@ function linearQuestion(level) {
       x0 = R(-5, 5);
       p = pick([-4, -3, -2, -1, 1, 2, 2, 3, 3, 4]);
       do { s = pick([-4, -3, -2, -1, 1, 2, 2, 3, 3, 4]); } while (s === p);
-      q = R(-5, 5); t = R(-5, 5); r0 = R(-6, 6);
+      q = pick(NZ5); t = pick(NZ5); r0 = R(-6, 6);
       u = p * (x0 + q) + r0 - s * (x0 + t);
     } while (Math.abs(u) > 20);
     const Lc = p * q + r0, Rc = s * t + u;
@@ -1001,7 +1005,7 @@ function linearQuestion(level) {
   if (r < 0.58) {
     // równanie tożsamościowe albo sprzeczne (współczynnik przy x się zeruje)
     const p = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
-    const q = R(-5, 5), r0 = R(-8, 8);
+    const q = pick(NZ5), r0 = R(-8, 8);
     const isIdentity = Math.random() < 0.5;
     const s = p * q + r0 + (isIdentity ? 0 : pick([-3, -2, -1, 1, 2, 3]));
     const LHS = addConst(factorParen(p, q), r0);
@@ -1033,7 +1037,8 @@ function linearQuestion(level) {
   do {
     sym = pick(RELS);
     a = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
-    b = R(-4, 4); c = R(-6, 6);
+    do { b = R(-4, 4); } while (b === 0);
+    c = R(-6, 6);
     do { x0 = R(-6, 6); } while (x0 === 0);
     d = a * (x0 + b) + c;
   } while (Math.abs(d) > 24);
@@ -1099,7 +1104,7 @@ const NEW_TOPICS = [
     id: 'rownania', name: 'Równania i nierówności liniowe', make: linearQuestion,
     lesson: {
       lab: 'rownania',
-      lead: 'Równanie to równowaga — tę samą operację wykonujesz na obu stronach. Przy nierówności pamiętaj o odwróceniu znaku przy dzieleniu przez liczbę ujemną.'
+      lead: 'Równanie to równowaga — tę samą operację wykonujesz na obu stronach. Przy nierówności pamiętaj o odwróceniu znaku przy mnożeniu lub dzieleniu przez liczbę ujemną.'
     }
   }
 ];
