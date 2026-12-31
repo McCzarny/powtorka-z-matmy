@@ -4,204 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zeszyt w kratkę – ćwiczenia z matematyki</title>
-<meta name="claude:search" content="Quiz z matematyki po polsku: kolejność działań i ułamki. Wybierasz jedną z czterech odpowiedzi i oglądasz rozwiązanie krok po kroku. Wygląda jak zeszyt w kratkę.">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#f7fafc;--grid:#d5e3ee;--card:#fff;--ink:#17336b;--muted:#566789;--hl:#ffe27a;--ok:#14794a;--bad:#c22f3d;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a2c;--grid:#1e2d47;--card:#16233b;--ink:#e3ecff;--muted:#9fb0d0;--hl:#6b5708;--ok:#5fd39a;--bad:#ff8b93;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101a2c;--grid:#1e2d47;--card:#16233b;--ink:#e3ecff;--muted:#9fb0d0;--hl:#6b5708;--ok:#5fd39a;--bad:#ff8b93;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;min-height:100vh}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px}
-main{max-width:640px;margin:auto;padding:20px 14px 48px}
-h1{margin:0 0 12px;font-size:1.7rem}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-button{font:800 1rem Nunito,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--grid);border-radius:10px;padding:8px 14px;cursor:pointer}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-button:disabled{cursor:default}
-.on,.go{background:var(--ink);color:var(--card);border-color:var(--ink)}
-.go:disabled{opacity:.4}
-.sheet{background:var(--card);border:2px solid var(--grid);border-left:6px solid var(--bad);border-radius:6px;padding:18px 14px}
-.q{font-weight:800;font-size:1.6rem;text-align:center;margin:8px 0 18px;overflow-x:auto;padding:4px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.opts button{font-size:1.3rem;min-height:66px}
-.opts .sel{border-color:var(--ink);background:var(--hl)}
-.opts .good{border-color:var(--ok);color:var(--ok);border-width:4px}
-.opts .wrong{border-color:var(--bad);color:var(--bad);border-width:4px}
-.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 2px}
-.f>span{padding:0 5px}.f>span+span{border-top:2px solid currentColor}
-sup{font-size:.65em}
-.hl{background:var(--hl);border-radius:5px;padding:1px 4px}
-.step{border-top:1px dashed var(--grid);padding:10px 0;animation:in .3s}
-.step .m{font-weight:800;font-size:1.3rem;overflow-x:auto;padding:3px}
-.step small{display:block;color:var(--muted);font-size:.95rem}
-.bar{display:flex;height:20px;margin:5px 0;max-width:360px;border:2px solid var(--ink)}
-.bar i{flex:1;border-right:1px solid var(--ink)}.bar i:last-child{border:0}.bar i.a{background:var(--ink)}.bar i.b{background:var(--hl)}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
-@media(prefers-reduced-motion:reduce){.step{animation:none}}
-</style>
+<meta name="description" content="Interaktywna powtórka z matematyki po polsku: procenty, pierwiastki, potęgi, logarytmy, moduł liczby, równania i nierówności liniowe, ułamki oraz kolejność działań. Wizualizacje, losowe ćwiczenia i rozwiązania krok po kroku.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23fff'/%3E%3Cpath d='M0 16h64M0 32h64M0 48h64M16 0v64M32 0v64M48 0v64' stroke='%23d5e3ee' stroke-width='2'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%2317336b' font-family='sans-serif' font-weight='800'%3E√%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main>
-<h1>Zeszyt w kratkę</h1>
-<div class="row" id="topics"></div>
-<div class="row" id="levels"></div>
-<p id="score"></p>
-<div class="sheet">
-<div class="q" id="q"></div>
-<div class="opts" id="opts"></div>
-<div class="row"><button class="go" id="check">Sprawdź</button><button id="next">Pomiń</button></div>
-<p id="msg" role="status"></p>
-<div id="sol"></div>
-<div class="row" id="ctrl" hidden><button class="go" id="one">Następny krok</button><button id="all">Pokaż wszystko</button></div>
-</div>
+<main class="page">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <p class="eyebrow">Powtórka przed sprawdzianem</p>
+        <h1>Zeszyt w kratkę</h1>
+        <p class="lead">Wybierz temat, sprawdź wizualizację i prześledź rozwiązanie krok po kroku.</p>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="Włącz ciemny motyw" title="Ciemny motyw"><span aria-hidden="true">🌙</span></button>
+    </div>
+    <nav class="nav" aria-label="Wszystkie tematy">
+      <span class="nav-title">Wszystkie tematy</span>
+      <div class="row" id="topics"></div>
+    </nav>
+  </header>
+
+  <section class="lesson card" id="lesson" hidden aria-labelledby="lessonTitle">
+    <div class="lesson-head">
+      <h2 id="lessonTitle"></h2>
+      <p class="lesson-lead" id="lessonLead"></p>
+    </div>
+    <div class="lab" id="lab"></div>
+  </section>
+
+  <section class="practice" id="practice" aria-labelledby="practiceTitle">
+    <div class="practice-head">
+      <h2 id="practiceTitle">Ćwiczenia</h2>
+      <div class="row" id="levels" role="group" aria-label="Poziom trudności"></div>
+    </div>
+    <p id="score" class="score" aria-live="polite"></p>
+    <div class="sheet">
+      <div class="q" id="q"></div>
+      <div class="opts" id="opts"></div>
+      <div class="row quiz-actions">
+        <button type="button" class="go" id="check">Sprawdź</button>
+        <button type="button" id="next">Pomiń</button>
+      </div>
+      <p id="msg" role="status"></p>
+      <div class="steps-panel" id="stepsPanel">
+        <div class="steps-head">
+          <span class="steps-title">Rozwiązanie krok po kroku</span>
+          <span class="steps-count" id="stepCount">0 z 0 kroków</span>
+        </div>
+        <div class="row step-actions">
+          <button type="button" class="go" id="one">Pokaż kolejny krok</button>
+          <button type="button" id="all">Pokaż wszystkie kroki</button>
+        </div>
+        <p class="steps-empty" id="stepsEmpty">Kliknij „Pokaż kolejny krok”, aby odsłonić rozwiązanie.</p>
+        <ol id="sol" class="steps-list"></ol>
+      </div>
+    </div>
+  </section>
 </main>
-<script>
-const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[R(0,a.length-1)];
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
-
-/* ---------- kolejność działań ---------- */
-const SYM={'+':'+','-':'−','*':'·','/':':'}, PREC={'+':1,'-':1,'*':2,'/':2,'^':3};
-const calc=(o,a,b)=>o=='+'?a+b:o=='-'?a-b:o=='*'?a*b:o=='/'?a/b:a**b;
-const val=n=>n.o?calc(n.o,val(n.l),val(n.r)):n.v;
-function build(n,ops){
-  if(!n) return {v:R(2,9)};
-  const a=R(0,n-1), o=pick(ops);
-  let l=build(a,ops), r=build(n-1-a,ops);
-  if(o=='/'&&!l.o){const d=val(r);l={v:d*R(2,9)}}
-  return {o,l,r};
-}
-const valid=n=>{if(!n.o)return true;if(!valid(n.l)||!valid(n.r))return false;const a=val(n.l),b=val(n.r),x=calc(n.o,a,b);return Number.isInteger(x)&&x>=0&&x<=200&&!(n.o=='/'&&b<2)&&!(n.o=='*'&&(a<2||b<2))};
-/* rysuje wyrażenie i zbiera działania gotowe do wykonania */
-function draw(n,target,list=[],depth=0){
-  if(!n.o) return String(n.v);
-  const side=(c,right)=>{
-    const par=c.o&&(n.o=='^'||PREC[c.o]<PREC[n.o]||(right&&PREC[c.o]==PREC[n.o]));
-    const s=draw(c,target,list,depth+(par?1:0));
-    return par?'('+s+')':s;
-  };
-  const l=side(n.l,false);
-  const s=n.o=='^'?l+'<sup>'+n.r.v+'</sup>':l+' '+SYM[n.o]+' '+side(n.r,true);
-  if(!n.l.o&&!n.r.o) list.push({n,depth,order:list.length});
-  return n===target?'<span class="hl">'+s+'</span>':s;
-}
-function orderSteps(tree){
-  const t=structuredClone(tree), steps=[];
-  while(t.o){
-    const list=[];draw(t,null,list);
-    list.sort((a,b)=>b.depth-a.depth||PREC[b.n.o]-PREC[a.n.o]||a.order-b.order);
-    const {n,depth}=list[0], a=n.l.v, b=n.r.v, x=calc(n.o,a,b);
-    const what={'^':'potęga','*':'mnożenie','/':'dzielenie','+':'dodawanie','-':'odejmowanie'}[n.o];
-    const work=n.o=='^'?`${a}<sup>${b}</sup> = ${Array(b).fill(a).join(' · ')} = ${x}`:`${a} ${SYM[n.o]} ${b} = ${x}`;
-    steps.push({m:draw(t,n),note:(depth?'Najpierw nawias. ':'')+`Teraz ${what}: ${work}`});
-    delete n.o;delete n.l;delete n.r;n.v=x;
-  }
-  steps.push({m:'= '+t.v,note:'Wynik'});
-  return steps;
-}
-/* typowy błąd: liczenie od lewej do prawej */
-function leftToRight(t){
-  const seq=[];(function walk(n){if(!n.o||n.o=='^'){seq.push(val(n));return}walk(n.l);seq.push(n.o);walk(n.r)})(t);
-  let x=seq[0];for(let i=1;i<seq.length;i+=2)x=calc(seq[i],x,seq[i+1]);return x;
-}
-function orderQuestion(level){
-  let t,s;
-  do{
-    t=build(Math.min(level+1,3),['+','-','*','/']);
-    if(level==3){const p={o:'^',l:pick([{v:R(2,5)},{o:pick(['+','-']),l:{v:R(2,7)},r:{v:R(1,4)}}]),r:{v:2}};t={o:pick(['+','-','*']),l:t.l,r:{o:pick(['+','-']),l:p,r:t.r}}}
-    s=draw(t);
-  }while(!valid(t)||!/[·:<]/.test(s)||(level==1&&s.includes('('))||(level==2&&!s.includes('('))||(level==3&&val(t)>200));
-  const x=val(t), wrong=[leftToRight(t)];
-  const opts=[x,...wrong.filter(w=>Number.isInteger(w)&&w>=0&&w!=x)];
-  while(opts.length<4){const w=x+pick([-10,-6,-4,-2,-1,1,2,3,5,10]);if(w>=0&&!opts.includes(w))opts.push(w)}
-  return {q:s+' = ?',opts:opts.map(String),steps:orderSteps(t)};
-}
-
-/* ---------- ułamki ---------- */
-const F=(n,d)=>`<span class="f"><span>${n}</span><span>${d}</span></span>`;
-const simp=(n,d)=>{const g=gcd(n,d)||1;return [n/g,d/g]};
-const show=([n,d])=>d==1?String(n):n<d?F(n,d):n%d?Math.floor(n/d)+F(n%d,d):String(n/d);
-const bar=(a,d,b=0)=>d>24?'':Array.from({length:Math.max(1,Math.ceil((a+b)/d))},(_,k)=>'<div class="bar">'+Array.from({length:d},(_,i)=>{const p=k*d+i;return `<i class="${p<a?'a':p<a+b?'b':''}"></i>`}).join('')+'</div>').join('');
-function fraction(level){
-  const d=R(2,level==1?6:level==2?8:12);let n=R(1,d-1);
-  if(level==3&&Math.random()<.6)n+=d*R(1,2);
-  return simp(n,d);
-}
-function fracQuestion(op,level){
-  let A=fraction(level),B=fraction(level);
-  if(level==1&&(op=='+'||op=='-')){const d=R(3,10);A=[R(1,d-1),d];B=[R(1,d-1),d]}
-  if(op=='-'&&A[0]*B[1]<B[0]*A[1])[A,B]=[B,A];
-  const [a,b]=A,[c,d]=B;
-  const steps=[], sym={'+':'+','-':'−','*':'·','/':':'}[op];
-  const q=`${show(A)} ${sym} ${show(B)}`;
-  if(A[0]>b||c>d)steps.push({m:`${F(a,b)} ${sym} ${F(c,d)}`,note:'Liczby mieszane zamieniamy na ułamki niewłaściwe.'});
-  let x,y,mist;
-  if(op=='+'||op=='-'){
-    const L=b*d/gcd(b,d),p=a*L/b,r=c*L/d;x=op=='+'?p+r:p-r;y=L;
-    steps.push({m:`${F(p,L)} ${sym} ${F(r,L)}`,note:b==d?'Mianowniki są takie same.':`Sprowadzamy do wspólnego mianownika ${L}: pierwszy ułamek rozszerzamy przez ${L/b}, drugi przez ${L/d}.`,pic:bar(p,L)+bar(r,L)});
-    steps.push({m:`${F(`${p} ${sym} ${r}`,L)} = ${F(x,L)}`,note:(op=='+'?'Dodajemy':'Odejmujemy')+' liczniki, mianownik zostaje.',pic:op=='+'?bar(p,L,r):bar(x,L)});
-    mist=[[op=='+'?a+c:Math.abs(a-c),op=='+'?b+d:Math.abs(b-d)||b],[op=='+'?a+c:Math.abs(a-c),L]];
-  }else{
-    let e=c,f=d;
-    if(op=='/'){e=d;f=c;steps.push({m:`${F(a,b)} · <span class="hl">${F(e,f)}</span>`,note:'Dzielenie to mnożenie przez odwrotność drugiego ułamka.'})}
-    x=a*e;y=b*f;
-    steps.push({m:`${F(`${a} · ${e}`,`${b} · ${f}`)} = ${F(x,y)}`,note:'Mnożymy licznik przez licznik, mianownik przez mianownik.'});
-    mist=op=='/'?[[a*c,b*d],[b*c,a*d]]:[[a*d,b*c],[a+c,b+d]];
-  }
-  const res=simp(x,y),g=gcd(x,y);
-  if(g>1&&x)steps.push({m:`${F(x,y)} = ${show(res)}`,note:`Skracamy przez ${g}`+(res[0]>res[1]&&res[1]>1?' i wyłączamy całości.':'.')});
-  else if(x>y&&y>1)steps.push({m:`${F(x,y)} = ${show(res)}`,note:'Wyłączamy całości.'});
-  steps.push({m:'= '+show(res),note:'Wynik'});
-  const vals=[res], add=([n,m])=>{if(vals.length<4&&m>0&&n>=0){const s=simp(n,m);if(!vals.some(v=>v[0]*s[1]==s[0]*v[1]))vals.push(s)}};
-  mist.forEach(add);
-  while(vals.length<4)add([res[0]+pick([-2,-1,1,2,3]),res[1]+pick([0,0,1,2])]);
-  return {q:q+' = ?',opts:vals.map(show),steps};
-}
-
-/* ---------- DZIAŁY: nowy temat = nowy wpis tutaj ----------
-   make(level) zwraca {q, opts:[POPRAWNA, błędna, błędna, błędna], steps:[{m, note, pic?}]} */
-const TOPICS=[
-  {name:'Kolejność działań',make:orderQuestion},
-  {name:'Dodawanie ułamków',make:l=>fracQuestion('+',l)},
-  {name:'Odejmowanie ułamków',make:l=>fracQuestion('-',l)},
-  {name:'Mnożenie ułamków',make:l=>fracQuestion('*',l)},
-  {name:'Dzielenie ułamków',make:l=>fracQuestion('/',l)}
-];
-
-/* ---------- quiz ---------- */
-const $=id=>document.getElementById(id);
-let topic=0,level=1,cur,sel,done,shown,good=0,total=0,streak=0;
-function chips(box,names,active,set){box.innerHTML='';names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.className=i==active?'on':'';b.setAttribute('aria-pressed',i==active);b.onclick=()=>{set(i);menu();question()};box.append(b)})}
-function menu(){chips($('topics'),TOPICS.map(t=>t.name),topic,i=>topic=i);chips($('levels'),['Łatwy','Średni','Trudny'],level-1,i=>level=i+1)}
-const score=()=>$('score').textContent=`Dobrze: ${good} z ${total}. Seria: ${streak}.`;
-function question(){
-  cur=TOPICS[topic].make(level);sel=null;done=false;shown=0;
-  $('q').innerHTML=cur.q;$('sol').innerHTML='';$('msg').textContent='';$('ctrl').hidden=true;
-  $('check').disabled=true;$('check').hidden=false;$('next').textContent='Pomiń';
-  $('opts').innerHTML='';
-  shuffle(cur.opts.map((h,i)=>({h,ok:i==0}))).forEach(o=>{
-    const b=document.createElement('button');b.innerHTML=o.h;b.dataset.ok=o.ok?1:'';
-    b.onclick=()=>{if(done)return;sel=b;[...$('opts').children].forEach(c=>c.classList.toggle('sel',c==b));$('check').disabled=false};
-    $('opts').append(b);
-  });
-}
-function step(){
-  const s=cur.steps[shown++];if(!s)return;
-  $('sol').insertAdjacentHTML('beforeend',`<div class="step"><small>${s.note}</small><div class="m">${s.m}</div>${s.pic||''}</div>`);
-  $('ctrl').hidden=shown>=cur.steps.length;
-}
-$('check').onclick=()=>{
-  if(!sel||done)return;done=true;total++;
-  const ok=!!sel.dataset.ok;if(ok){good++;streak++}else streak=0;
-  [...$('opts').children].forEach(b=>{b.classList.remove('sel');if(b.dataset.ok)b.classList.add('good');else if(b==sel)b.classList.add('wrong')});
-  $('msg').textContent=ok?'✓ Dobrze! Zobacz rozwiązanie.':'✗ Jeszcze nie. Prześledź rozwiązanie krok po kroku.';
-  $('check').hidden=true;$('next').textContent='Następne pytanie';score();step();
-};
-$('next').onclick=question;
-$('one').onclick=step;
-$('all').onclick=()=>{while(shown<cur.steps.length)step()};
-menu();score();question();
-</script>
+<script src="js/core.js"></script>
+<script src="js/labs.js"></script>
+<script src="js/topics.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
